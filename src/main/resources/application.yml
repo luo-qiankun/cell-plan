@@ -1,0 +1,73 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 500MB
+      max-request-size: 500MB
+      enabled: true
+      file-size-threshold: 2KB
+      location: ${java.io.tmpdir}
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    encoding: UTF-8
+    mode: HTML
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/health_report_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        default_batch_fetch_size: 100
+
+# 大模型API配置
+ai:
+  api:
+    url: https://api.openai.com/v1/chat/completions
+    key: ${AI_API_KEY:}
+    model: ${AI_API_MODEL:gpt-3.5-turbo}
+    max-tokens: ${AI_API_MAX_TOKENS:2000}
+    cozeApiBase: ${COZE_API_BASE:https://api.coze.cn}
+    jwtOauthClientID: ${COZE_JWT_OAUTH_CLIENT_ID:}
+    jwtOauthPrivateKey: ${COZE_JWT_OAUTH_PRIVATE_KEY:}
+    jwtOauthPrivateKeyFilePath: ${COZE_JWT_OAUTH_PRIVATE_KEY_FILE_PATH:}
+    jwtOauthPublicKeyID: ${COZE_JWT_OAUTH_PUBLIC_KEY_ID:}
+    workflowID: ${COZE_WORKFLOW_ID:}
+    workflowID1: ${COZE_WORKFLOW_ID_1:}
+    workflowID2: ${COZE_WORKFLOW_ID_2:}
+    workflowIDcheck: ${COZE_WORKFLOW_ID_CHECK:}
+    workflowIDtrend: ${COZE_WORKFLOW_ID_TREND:}
+
+# 文件存储配置
+file:
+  upload:
+    path: ./uploads/
+    template:
+      path: ./templates/
+
+# MinIO 对象存储配置
+minio:
+  endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:}
+  secret-key: ${MINIO_SECRET_KEY:}
+  bucket-name: ${MINIO_BUCKET_NAME:health-reports}
+  secure: ${MINIO_SECURE:false} 
+
+# 登录与权限控制（Spring Security）
+app:
+  security:
+    bootstrap-admin:
+      enabled: ${APP_BOOTSTRAP_ADMIN_ENABLED:false}
+      username: ${APP_BOOTSTRAP_ADMIN_USERNAME:admin}
+      password: ${APP_BOOTSTRAP_ADMIN_PASSWORD:}
+      crm-id: ${APP_BOOTSTRAP_ADMIN_CRM_ID:admin}

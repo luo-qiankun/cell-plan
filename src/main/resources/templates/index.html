@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体检报告智能分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 100%;
+            max-width: 95vw;
+            margin: 0 auto;
+            min-height: calc(100vh - 20px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #ff7676 0%, #e74c3c 45%, #c0392b 100%);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.35);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(231, 76, 60, 0.45);
+            background: linear-gradient(135deg, #ff8a75 0%, #ff6b6b 40%, #e74c3c 100%);
+        }
+
+        .logout-btn span.icon {
+            font-size: 16px;
+        }
+
+        .nav-links {
+            margin-top: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 6px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+            flex: 1;
+        }
+
+        .upload-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            padding: 40px 20px;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background-color: #f0f2ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background-color: #e8ebff;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #e53935;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #e53935;
+            font-size: 16px;
+        }
+
+        .header p.contact-note {
+            color: #e53935;
+        }
+
+        .btn-doc {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .is-hidden {
+            display: none;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .progress {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .status {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .error {
+            color: #e74c3c;
+            background-color: #fdf2f2;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .success {
+            color: #27ae60;
+            background-color: #f0f9ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .file-info {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .style-selector-inline {
+            margin: 12px 0 0;
+        }
+
+        .style-selector-inline label {
+            color: #666;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .style-selector-inline select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        .editor-section {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 30px;
+            display: none;
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .editor-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .markdown-container {
+            width: 100%;
+        }
+
+        .markdown-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .markdown-header h4 {
+            margin: 0;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .markdown-content-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .markdown-editor {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        .markdown-editor:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .markdown-preview {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            height: 600px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .markdown-preview h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .markdown-preview h2 {
+            color: #34495e;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 5px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .markdown-preview table, .markdown-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .markdown-preview th, .markdown-preview td, 
+        .markdown-table th, .markdown-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .markdown-preview th, .markdown-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .markdown-preview tr:nth-child(even), 
+        .markdown-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .markdown-preview tr:hover, 
+        .markdown-table tr:hover {
+            background-color: #e8f4f8;
+        }
+
+        .visual-markdown-editing [contenteditable="true"] {
+            outline: 2px dashed rgba(102, 126, 234, 0.35);
+            background-color: #fffef2;
+            min-height: 24px;
+            cursor: text;
+        }
+
+        .visual-markdown-editing [contenteditable="true"]:focus {
+            outline: 2px solid #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+        }
+
+        .visual-editor-toolbar,
+        .table-toolbar,
+        .row-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .floating-editor-toolbar,
+        .floating-table-toolbar {
+            position: fixed;
+            z-index: 9999;
+            display: none;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: min(760px, calc(100vw - 24px));
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.98);
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .floating-editor-toolbar.active,
+        .floating-table-toolbar.active {
+            display: flex;
+        }
+
+        .floating-editor-toolbar button,
+        .floating-table-toolbar button {
+            padding: 6px 10px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .visual-editor-toolbar {
+            display: none;
+        }
+
+        .table-toolbar {
+            padding: 8px;
+            background: #f8f9ff;
+            border: 1px dashed #c7d2fe;
+            border-radius: 8px;
+        }
+
+        .row-toolbar {
+            margin: 4px 0 12px;
+        }
+
+        .table-delete-btn {
+            background: #dc3545 !important;
+        }
+
+        .patient-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+                max-width: 98vw;
+                min-height: calc(100vh - 10px);
+            }
+            
+            body {
+                padding: 5px;
+            }
+            
+            .markdown-editor,
+            .markdown-preview {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 体检报告智能分析系统</h1>
+            <p>上传您的体检报告，AI将为您提供专业的健康分析</p>
+            <p class="contact-note">(如有格式或使用问题，请联系运营管理部：骆乾坤)</p>
+            <div class="nav-links">
+                <form th:action="@{/logout}" method="post" style="margin: 0;">
+                    <button type="submit" class="logout-btn">
+                        <span class="icon">🚪</span>
+                        <span>安全退出</span>
+                    </button>
+                </form>
+                <a href="/history">📋 查看历史记录</a>
+                <a href="/users">👥 用户列表</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- 上传区域 -->
+            <div class="upload-section">
+                <h2>📤 上传体检报告</h2>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📄</div>
+                        <div class="upload-text">点击或拖拽文件到此处上传</div>
+                        <div class="upload-subtext">支持多个文件上传，支持各种格式</div>
+                        <input type="file" id="fileInput" name="files" class="file-input" multiple required>
+                    </div>
+
+                    <div class="file-info" id="fileInfo"></div>
+
+                    <div class="style-selector-inline">
+                        <label for="styleSelect">分析风格：</label>
+                        <select id="styleSelect" name="style">
+                            <option value="正式" selected>正式</option>
+                            <option value="口语">口语</option>
+                            <option value="幽默">幽默</option>
+                        </select>
+                    </div>
+
+                    <div class="progress" id="progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="status" id="status">准备上传...</div>
+                    </div>
+
+                    <div class="error" id="error"></div>
+                    <div class="success" id="success"></div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        开始分析
+                    </button>
+                </form>
+            </div>
+
+            <!-- 编辑区域 -->
+            <div class="editor-section" id="editorSection">
+                <div class="editor-header">
+                    <div class="editor-title">📝 编辑分析结果</div>
+                    <div class="editor-actions">
+                        <button type="button" class="btn btn-primary" id="generatePdfBtn">生成PDF</button>
+                        <button type="button" class="btn btn-primary btn-doc" id="generateDocBtn">生成DOC</button>
+                    </div>
+                </div>
+
+                <div class="patient-info" id="patientInfo"></div>
+
+                <div class="markdown-container">
+                    <div class="markdown-header">
+                        <h4 id="markdownTitle">预览区域</h4>
+                        <button type="button" class="btn btn-primary" id="editToggleBtn">编辑</button>
+                    </div>
+                    <div class="markdown-content-wrapper">
+                        <div id="markdownPreview" class="markdown-preview"></div>
+                        <textarea id="markdownEditor" class="markdown-editor is-hidden" placeholder="在这里编辑markdown内容..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadForm = document.getElementById('uploadForm');
+        const progress = document.getElementById('progress');
+        const progressFill = document.getElementById('progressFill');
+        const status = document.getElementById('status');
+        const error = document.getElementById('error');
+        const success = document.getElementById('success');
+        const submitBtn = document.getElementById('submitBtn');
+        const styleSelect = document.getElementById('styleSelect');
+        const editorSection = document.getElementById('editorSection');
+        const markdownEditor = document.getElementById('markdownEditor');
+        const markdownPreview = document.getElementById('markdownPreview');
+        const patientInfo = document.getElementById('patientInfo');
+        const generatePdfBtn = document.getElementById('generatePdfBtn');
+        const generateDocBtn = document.getElementById('generateDocBtn');
+        const editToggleBtn = document.getElementById('editToggleBtn');
+        const markdownTitle = document.getElementById('markdownTitle');
+
+        let currentReportId = null;
+        let isEditMode = false;
+
+        function getSelectedStyle() {
+            return styleSelect ? styleSelect.value : '正式';
+        }
+
+        // 检测URL参数中的pdfUrl，如果存在则自动下载并分析
+        (function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const pdfUrl = urlParams.get('pdfUrl');
+            
+            if (pdfUrl) {
+                // 显示进度条
+                progress.style.display = 'block';
+                submitBtn.disabled = true;
+                submitBtn.textContent = '正在下载文件并分析...';
+                hideMessages();
+                
+                // 从URL中提取文件名用于显示
+                let fileName = 'report.pdf';
+                try {
+                    const urlObj = new URL(pdfUrl);
+                    const pathParts = urlObj.pathname.split('/');
+                    const extractedName = pathParts[pathParts.length - 1];
+                    if (extractedName && extractedName.includes('.pdf')) {
+                        // 移除查询参数并解码
+                        fileName = decodeURIComponent(extractedName.split('?')[0]);
+                    }
+                } catch (e) {
+                    // 如果URL解析失败，尝试简单分割
+                    const urlParts = pdfUrl.split('/');
+                    const extractedName = urlParts[urlParts.length - 1];
+                    if (extractedName && extractedName.includes('.pdf')) {
+                        fileName = extractedName.split('?')[0];
+                    }
+                }
+                
+                // 显示文件信息
+                fileInfo.style.display = 'block';
+                fileInfo.innerHTML = `
+                    <strong>正在下载文件：</strong> ${fileName}<br>
+                    <strong>来源：</strong> ${pdfUrl}
+                `;
+                
+                // 模拟进度
+                let progressValue = 0;
+                const progressInterval = setInterval(() => {
+                    progressValue += Math.random() * 5;
+                    if (progressValue > 90) progressValue = 90;
+                    progressFill.style.width = progressValue + '%';
+                    status.textContent = progressValue < 30 ? '正在下载文件...' : '正在分析报告...';
+                }, 200);
+                
+                // 调用后端接口，由后端代理下载并分析
+                const formData = new FormData();
+                formData.append('pdfUrl', pdfUrl);
+                formData.append('style', getSelectedStyle());
+                
+                fetch('/upload-from-url', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => {
+                        clearInterval(progressInterval);
+                        progressFill.style.width = '100%';
+                        status.textContent = '分析完成！';
+                        
+                        if (response.ok) {
+                            return response.json();
+                        } else {
+                            return response.text().then(text => {
+                                throw new Error(text);
+                            });
+                        }
+                    })
+                    .then(report => {
+                        // ID 为大数，强制转成字符串避免精度丢失
+                        currentReportId = String(report.id);
+                        
+                        // 显示编辑区域
+                        showEditorSection(report);
+                        
+                        showSuccess('分析完成！请编辑分析结果后生成PDF报告');
+                        fileInfo.style.display = 'none';
+                        
+                        // 清除URL参数，避免刷新时重复处理
+                        const newUrl = window.location.pathname;
+                        window.history.replaceState({}, document.title, newUrl);
+                    })
+                    .catch(err => {
+                        showError('处理失败：' + err.message);
+                    })
+                    .finally(() => {
+                        setTimeout(() => {
+                            progress.style.display = 'none';
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = '开始分析';
+                        }, 1000);
+                    });
+            }
+        })();
+
+        // 文件拖拽上传
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        let draggedFiles = null; // 存储拖拽的文件
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                // 将拖拽的文件存储到全局变量
+                draggedFiles = files;
+                // 使用DataTransfer对象来正确设置多个文件
+                const dt = new DataTransfer();
+                for (let i = 0; i < files.length; i++) {
+                    dt.items.add(files[i]);
+                }
+                fileInput.files = dt.files;
+                handleFileSelect();
+            }
+        });
+
+        fileInput.addEventListener('change', handleFileSelect);
+
+        function handleFileSelect() {
+            const files = fileInput.files;
+            if (files.length > 0) {
+                fileInfo.style.display = 'block';
+                let filesHtml = '<strong>已选择文件：</strong><br>';
+                let totalSize = 0;
+                for (let i = 0; i < files.length; i++) {
+                    filesHtml += `${i + 1}. ${files[i].name} (${(files[i].size / 1024).toFixed(2)} KB)<br>`;
+                    totalSize += files[i].size;
+                }
+                filesHtml += `<strong>总大小：</strong> ${(totalSize / 1024).toFixed(2)} KB`;
+                fileInfo.innerHTML = filesHtml;
+            }
+        }
+
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const files = fileInput.files;
+
+            if (!files || files.length === 0) {
+                showError('请选择文件');
+                return;
+            }
+
+            // 构建FormData，添加多个文件
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            formData.append('style', getSelectedStyle());
+
+            // 显示进度条
+            progress.style.display = 'block';
+            submitBtn.disabled = true;
+            submitBtn.textContent = '分析中...';
+            hideMessages();
+
+            try {
+                // 模拟进度
+                let progressValue = 0;
+                const progressInterval = setInterval(() => {
+                    progressValue += Math.random() * 10;
+                    if (progressValue > 90) progressValue = 90;
+                    progressFill.style.width = progressValue + '%';
+                    status.textContent = `正在分析 ${files.length} 个文件...`;
+                }, 200);
+
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(progressInterval);
+                progressFill.style.width = '100%';
+                status.textContent = '分析完成！';
+
+                if (response.ok) {
+                    const report = await response.json();
+                    // ID 为大数，强制转成字符串避免精度丢失
+                    currentReportId = String(report.id);
+                    
+                    // 显示编辑区域
+                    showEditorSection(report);
+                    
+                    showSuccess(`成功分析 ${files.length} 个文件！请编辑分析结果后生成PDF报告`);
+                    uploadForm.reset();
+                    fileInfo.style.display = 'none';
+                } else {
+                    const errorText = await response.text();
+                    showError('分析失败：' + errorText);
+                }
+            } catch (err) {
+                showError('网络错误：' + err.message);
+            } finally {
+                setTimeout(() => {
+                    progress.style.display = 'none';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '开始分析';
+                }, 1000);
+            }
+        });
+
+        function showEditorSection(report) {
+            // 显示患者信息
+            const infoHtml = `
+                <h3>患者基本信息</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="info-label">姓名：</span>
+                        <span class="info-value">${report.name || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">性别：</span>
+                        <span class="info-value">${report.gender || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">年龄：</span>
+                        <span class="info-value">${report.age || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">身高：</span>
+                        <span class="info-value">${report.height || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">体重：</span>
+                        <span class="info-value">${report.weight || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">血压：</span>
+                        <span class="info-value">${report.bloodPressure || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">联系方式：</span>
+                        <span class="info-value">${report.contact || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">地址：</span>
+                        <span class="info-value">${report.address || '未填写'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">检查日期：</span>
+                        <span class="info-value">${report.examinationDate || '未填写'}</span>
+                    </div>
+                </div>
+            `;
+            patientInfo.innerHTML = infoHtml;
+
+            // 设置markdown内容
+            markdownEditor.value = report.markdownContent || '';
+            
+            // 重置为预览模式
+            isEditMode = false;
+            markdownTitle.textContent = '预览区域';
+            editToggleBtn.textContent = '编辑';
+            markdownEditor.style.display = 'none';
+            markdownPreview.style.display = 'block';
+            updatePreview();
+
+            // 显示编辑区域
+            editorSection.style.display = 'block';
+        }
+
+        // 编辑/预览模式切换
+        editToggleBtn.addEventListener('click', toggleEditMode);
+
+        async function saveMarkdownContent() {
+            if (!currentReportId) {
+                showError('没有可保存的报告');
+                return false;
+            }
+
+            // 将当前预览中的表格内容同步回 markdown 文本
+            let markdownContent = markdownEditor.value;
+            markdownContent = updateMarkdownWithTables(markdownContent);
+            markdownEditor.value = markdownContent;
+
+            if (!markdownContent.trim()) {
+                showError('请输入分析内容');
+                return false;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('markdownContent', markdownContent);
+
+                const response = await fetch(`/report/${currentReportId}/update-markdown`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showSuccess('保存成功！');
+                    return true;
+                } else {
+                    const errorText = await response.text();
+                    showError('保存失败：' + errorText);
+                    return false;
+                }
+            } catch (err) {
+                showError('网络错误：' + err.message);
+                return false;
+            }
+        }
+
+        async function toggleEditMode() {
+            if (isEditMode) {
+                // 当前是表格编辑模式，点击按钮执行“保存并预览”
+                const saveSuccess = await saveMarkdownContent();
+                if (saveSuccess) {
+                    isEditMode = false;
+                    markdownTitle.textContent = '预览区域';
+                    editToggleBtn.textContent = '编辑';
+                    disableTableEditing();
+                    updatePreview();
+                }
+            } else {
+                // 当前是预览模式，切换到“表格编辑模式”
+                isEditMode = true;
+                markdownTitle.textContent = '编辑表格内容';
+                editToggleBtn.textContent = '保存';
+                // 确保预览是最新的，然后让表格单元格可编辑
+                updatePreview();
+                enableTableEditing();
+            }
+        }
+
+        // Markdown编辑器事件
+        markdownEditor.addEventListener('input', updatePreview);
+        
+        // 禁止输入 | 字符
+        markdownEditor.addEventListener('keydown', function(e) {
+            if (e.key === '|') {
+                e.preventDefault();
+                showError('禁止在markdown编辑器中输入 | 字符');
+                return false;
+            }
+        });
+        
+        // 禁止粘贴包含 | 的内容
+        markdownEditor.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            if (pastedText.includes('|')) {
+                showError('禁止粘贴包含 | 字符的内容');
+                return false;
+            }
+            // 插入不包含 | 的文本
+            const filteredText = pastedText.replace(/\|/g, '');
+            insertTextIntoTextareaAtCursor(markdownEditor, filteredText);
+        });
+
+        // 在 textarea 光标处插入文本（保留 \n\n 等连续换行）
+        function insertTextIntoTextareaAtCursor(textarea, text) {
+            if (!textarea) return;
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? textarea.value.length;
+            textarea.setRangeText(text, start, end, 'end');
+        }
+
+        // HTML 转义（用于 contenteditable 粘贴）
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function updatePreview() {
+            const markdown = markdownEditor.value;
+            // 简单的markdown转HTML（可以后续集成更强大的markdown解析器）
+            const html = markdownToHtml(markdown);
+            markdownPreview.innerHTML = html;
+        }
+
+        function markdownToHtml(markdown) {
+            let html = markdown;
+            
+            // 处理表格
+            html = parseMarkdownTables(html);
+            
+            // 处理标题
+            html = html
+                .replace(/^# (.*$)/gm, '<h1>$1</h1>')
+                .replace(/^## (.*$)/gm, '<h2>$1</h2>')
+                .replace(/^### (.*$)/gm, '<h3>$1</h3>')
+                .replace(/^#### (.*$)/gm, '<h4>$1</h4>')
+                .replace(/^##### (.*$)/gm, '<h5>$1</h5>')
+                .replace(/^###### (.*$)/gm, '<h6>$1</h6>');
+            
+            // 处理粗体和斜体
+            html = html
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            // 处理段落
+            html = html
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/\n/g, '<br>')
+                .replace(/^(.+)$/gm, '<p>$1</p>')
+                .replace(/<p><h/g, '<h')
+                .replace(/<\/h([1-6])><\/p>/g, '</h$1>')
+                .replace(/<p><\/p>/g, '');
+            
+            return html;
+        }
+        
+        function parseMarkdownTables(markdown) {
+            console.log('Parsing markdown tables...');
+            console.log('Input markdown:', markdown.substring(0, 500));
+            
+            // 先尝试简单的表格检测
+            const lines = markdown.split('\n');
+            let result = markdown;
+            
+            // 查找表格模式
+            for (let i = 0; i < lines.length - 2; i++) {
+                const line1 = lines[i].trim();
+                const line2 = lines[i + 1].trim();
+                const line3 = lines[i + 2].trim();
+                
+                // 检查是否是表格格式：|内容|内容| 然后是 |:--|:--| 然后是 |内容|内容|
+                if (line1.startsWith('|') && line1.endsWith('|') &&
+                    line2.startsWith('|') && line2.endsWith('|') && line2.includes(':') &&
+                    line3.startsWith('|') && line3.endsWith('|')) {
+                    
+                    console.log('Found potential table starting at line', i);
+                    console.log('Line 1:', line1);
+                    console.log('Line 2:', line2);
+                    console.log('Line 3:', line3);
+                    
+                    // 找到表格的结束位置
+                    let tableEnd = i + 2;
+                    while (tableEnd + 1 < lines.length && 
+                           lines[tableEnd + 1].trim().startsWith('|') && 
+                           lines[tableEnd + 1].trim().endsWith('|')) {
+                        tableEnd++;
+                    }
+                    
+                    // 提取表格内容
+                    const tableLines = lines.slice(i, tableEnd + 1);
+                    const tableText = tableLines.join('\n');
+                    
+                    console.log('Table text:', tableText);
+                    
+                    try {
+                        // 解析表格
+                        const tableHtml = parseTableToHtml(tableText);
+                        console.log('Generated table HTML:', tableHtml);
+                        
+                        // 替换原始文本
+                        result = result.replace(tableText, tableHtml);
+                        
+                        // 跳过已处理的表格行
+                        i = tableEnd;
+                    } catch (error) {
+                        console.error('Error parsing table:', error);
+                    }
+                }
+            }
+            
+            console.log('Table parsing result:', result.substring(0, 500));
+            return result;
+        }
+        
+        function parseTableToHtml(tableText) {
+            const lines = tableText.split('\n').filter(line => line.trim());
+            
+            if (lines.length < 2) return tableText;
+            
+            // 解析表头
+            const headers = lines[0].split('|').slice(1, -1).map(h => h.trim());
+            
+            // 解析对齐方式
+            const separatorLine = lines[1];
+            const alignments = separatorLine.split('|').slice(1, -1).map(s => {
+                const sep = s.trim();
+                if (sep.startsWith(':') && sep.endsWith(':')) return 'center';
+                if (sep.endsWith(':')) return 'right';
+                return 'left';
+            });
+            
+            // 解析数据行
+            const dataLines = lines.slice(2);
+            const rows = dataLines.map(line => {
+                return line.split('|').slice(1, -1).map(cell => cell.trim());
+            });
+            
+            // 生成HTML表格
+            let tableHtml = '<table class="markdown-table">';
+            
+            // 表头
+            tableHtml += '<thead><tr>';
+            headers.forEach((header, index) => {
+                const align = alignments[index] || 'left';
+                tableHtml += `<th style="text-align: ${align}">${header}</th>`;
+            });
+            tableHtml += '</tr></thead>';
+            
+            // 表体
+            tableHtml += '<tbody>';
+            rows.forEach(row => {
+                tableHtml += '<tr>';
+                row.forEach((cell, index) => {
+                    const align = alignments[index] || 'left';
+                    tableHtml += `<td style="text-align: ${align}">${cell}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            tableHtml += '</tbody>';
+            
+            tableHtml += '</table>';
+            return tableHtml;
+        }
+
+        // 可视化编辑：标题、正文、列表和表格都可直接编辑
+        function enableTableEditing() {
+            markdownPreview.classList.add('visual-markdown-editing');
+            addVisualEditorToolbar(markdownPreview, 'btn btn-secondary', showError);
+            makeMarkdownBlocksEditable(markdownPreview, showError);
+            enhanceEditableTables(markdownPreview, 'btn btn-secondary', showError);
+        }
+
+        function disableTableEditing() {
+            markdownPreview.classList.remove('visual-markdown-editing');
+            removeVisualEditingControls(markdownPreview);
+            const editableElements = markdownPreview.querySelectorAll('[contenteditable="true"]');
+            editableElements.forEach(el => {
+                el.removeAttribute('contenteditable');
+                el.style.backgroundColor = '';
+                el.removeEventListener('keydown', preventPipeInputIndex);
+                el.removeEventListener('paste', preventPipePasteIndex);
+            });
+        }
+        
+        // 禁止输入 | 字符（index.html版本）
+        function preventPipeInputIndex(e) {
+            if (e.key === '|') {
+                e.preventDefault();
+                showError('禁止输入 | 字符，避免破坏表格结构');
+                return false;
+            }
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.execCommand('insertHTML', false, '<br><br>');
+                return false;
+            }
+        }
+        
+        // 禁止粘贴包含 | 的内容（index.html版本）
+        function preventPipePasteIndex(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            if (pastedText.includes('|')) {
+                showError('禁止粘贴包含 | 字符的内容');
+                return false;
+            }
+            const filteredText = pastedText.replace(/\|/g, '').replace(/\r\n/g, '\n');
+            const html = escapeHtml(filteredText).replace(/\n/g, '<br>');
+            document.execCommand('insertHTML', false, html);
+        }
+
+        function createEditorButton(text, className, onClick) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = text;
+            button.className = className;
+            button.addEventListener('click', onClick);
+            return button;
+        }
+
+        function addVisualEditorToolbar(root, buttonClassName, notifyError) {
+            if (root.__floatingEditorToolbar) return;
+            const toolbar = document.createElement('div');
+            toolbar.className = 'floating-editor-toolbar';
+            toolbar.addEventListener('mousedown', event => event.preventDefault());
+            toolbar.appendChild(createEditorButton('上方新增一级标题', buttonClassName, () => insertEditableBlock(root, 'h1', '新标题', 'before', notifyError)));
+            toolbar.appendChild(createEditorButton('下方新增一级标题', buttonClassName, () => insertEditableBlock(root, 'h1', '新标题', 'after', notifyError)));
+            toolbar.appendChild(createEditorButton('上方新增二级标题', buttonClassName, () => insertEditableBlock(root, 'h2', '新小标题', 'before', notifyError)));
+            toolbar.appendChild(createEditorButton('下方新增二级标题', buttonClassName, () => insertEditableBlock(root, 'h2', '新小标题', 'after', notifyError)));
+            toolbar.appendChild(createEditorButton('上方新增正文', buttonClassName, () => insertEditableBlock(root, 'p', '请输入正文内容', 'before', notifyError)));
+            toolbar.appendChild(createEditorButton('下方新增正文', buttonClassName, () => insertEditableBlock(root, 'p', '请输入正文内容', 'after', notifyError)));
+            toolbar.appendChild(createEditorButton('上方新增表格', buttonClassName, () => insertEditableTable(root, 'before', notifyError)));
+            toolbar.appendChild(createEditorButton('下方新增表格', buttonClassName, () => insertEditableTable(root, 'after', notifyError)));
+            document.body.appendChild(toolbar);
+            root.__floatingEditorToolbar = toolbar;
+            window.addEventListener('scroll', () => positionFloatingToolbar(root, toolbar, root.__selectedBlock), true);
+            window.addEventListener('resize', () => positionFloatingToolbar(root, toolbar, root.__selectedBlock));
+        }
+
+        function insertEditableBlock(root, tagName, text, position, notifyError) {
+            const block = document.createElement(tagName);
+            block.textContent = text;
+            insertNodeAtSelectedPosition(root, block, position);
+            makeElementEditable(block, notifyError);
+            block.focus();
+            setSelectedEditableBlock(root, block);
+        }
+
+        function makeMarkdownBlocksEditable(root, notifyError) {
+            const selector = 'h1, h2, h3, h4, h5, h6, p, li, blockquote';
+            root.querySelectorAll(selector).forEach(el => {
+                if (el.closest('table') || el.closest('.visual-editor-toolbar') || el.closest('.table-toolbar') || el.closest('.row-toolbar')) return;
+                makeElementEditable(el, notifyError);
+            });
+        }
+
+        function makeElementEditable(el, notifyError) {
+            el.setAttribute('contenteditable', 'true');
+            el.addEventListener('keydown', preventPipeInputIndex);
+            el.addEventListener('paste', preventPipePasteIndex);
+            el.addEventListener('focusin', () => setSelectedEditableBlock(markdownPreview, el));
+            el.addEventListener('click', () => setSelectedEditableBlock(markdownPreview, el));
+        }
+
+        function setSelectedEditableBlock(root, element) {
+            const block = getTopLevelEditableBlock(root, element);
+            if (!block || block.classList.contains('visual-editor-toolbar') || block.classList.contains('table-toolbar')) return;
+            if (root.__selectedBlock && root.__selectedBlock !== block) {
+                root.__selectedBlock.style.boxShadow = '';
+            }
+            root.__selectedBlock = block;
+            block.style.boxShadow = '0 0 0 2px rgba(102, 126, 234, 0.35)';
+            if (block.tagName && block.tagName.toLowerCase() === 'table') {
+                hideFloatingEditorToolbar(root);
+                hideOtherFloatingTableToolbars(root, block);
+            } else {
+                hideAllFloatingTableToolbars(root);
+                if (root.__floatingEditorToolbar) {
+                    positionFloatingToolbar(root, root.__floatingEditorToolbar, block);
+                }
+            }
+        }
+
+        function hideFloatingEditorToolbar(root) {
+            if (root && root.__floatingEditorToolbar) {
+                root.__floatingEditorToolbar.classList.remove('active');
+            }
+        }
+
+        function hideAllFloatingTableToolbars(root) {
+            if (!root) return;
+            root.querySelectorAll('.markdown-table').forEach(table => {
+                if (table.__floatingTableToolbar) {
+                    table.__floatingTableToolbar.classList.remove('active');
+                }
+            });
+        }
+
+        function hideOtherFloatingTableToolbars(root, activeTable) {
+            if (!root) return;
+            root.querySelectorAll('.markdown-table').forEach(table => {
+                if (table !== activeTable && table.__floatingTableToolbar) {
+                    table.__floatingTableToolbar.classList.remove('active');
+                }
+            });
+        }
+
+        function positionFloatingToolbar(root, toolbar, target) {
+            const isEditorToolbar = toolbar && toolbar.classList.contains('floating-editor-toolbar');
+            const isTableToolbar = toolbar && toolbar.classList.contains('floating-table-toolbar');
+            const targetTag = target && target.tagName ? target.tagName.toLowerCase() : '';
+            if ((isEditorToolbar && targetTag === 'table') || (isTableToolbar && targetTag !== 'tr')) {
+                if (toolbar) toolbar.classList.remove('active');
+                return;
+            }
+            if (!toolbar || !target || !root.contains(target) || !root.classList.contains('visual-markdown-editing')) {
+                if (toolbar) toolbar.classList.remove('active');
+                return;
+            }
+            const rect = target.getBoundingClientRect();
+            if (isEditorToolbar) {
+                document.querySelectorAll('.floating-table-toolbar.active').forEach(el => el.classList.remove('active'));
+            }
+            if (isTableToolbar) {
+                document.querySelectorAll('.floating-editor-toolbar.active').forEach(el => el.classList.remove('active'));
+                document.querySelectorAll('.floating-table-toolbar.active').forEach(el => {
+                    if (el !== toolbar) el.classList.remove('active');
+                });
+            }
+            toolbar.classList.add('active');
+            const toolbarRect = toolbar.getBoundingClientRect();
+            let top = rect.top - toolbarRect.height - 8;
+            if (top < 8) top = Math.min(rect.bottom + 8, window.innerHeight - toolbarRect.height - 8);
+            let left = rect.left;
+            if (left + toolbarRect.width > window.innerWidth - 8) left = window.innerWidth - toolbarRect.width - 8;
+            if (left < 8) left = 8;
+            toolbar.style.top = `${Math.max(8, top)}px`;
+            toolbar.style.left = `${left}px`;
+        }
+
+        function getTopLevelEditableBlock(root, element) {
+            if (!element) return null;
+            if (element.closest('.table-toolbar') || element.closest('.visual-editor-toolbar')) return null;
+            const table = element.closest('table');
+            if (table && root.contains(table)) return table;
+            let current = element;
+            while (current && current.parentElement !== root) {
+                current = current.parentElement;
+            }
+            return current && current.parentElement === root ? current : null;
+        }
+
+        function getInsertionReference(root) {
+            if (root.__selectedBlock && root.contains(root.__selectedBlock)) {
+                return root.__selectedBlock;
+            }
+            const selection = window.getSelection();
+            if (selection && selection.rangeCount > 0) {
+                const node = selection.anchorNode && (selection.anchorNode.nodeType === Node.ELEMENT_NODE ? selection.anchorNode : selection.anchorNode.parentElement);
+                const block = getTopLevelEditableBlock(root, node);
+                if (block) return block;
+            }
+            return null;
+        }
+
+        function insertNodeAtSelectedPosition(root, node, position) {
+            const reference = getInsertionReference(root);
+            if (!reference) {
+                root.appendChild(node);
+                return;
+            }
+            const insertAfter = position === 'after';
+            root.insertBefore(node, insertAfter ? reference.nextSibling : reference);
+        }
+
+        function insertEditableTable(root, position, notifyError) {
+            const table = createEditableTable(notifyError);
+            if (!table) return;
+            insertNodeAtSelectedPosition(root, table, position);
+            table.addEventListener('focusin', event => rememberSelectedTableRow(table, event));
+            table.addEventListener('click', event => rememberSelectedTableRow(table, event));
+            addTableToolbar(table, 'btn btn-secondary', notifyError);
+            setSelectedEditableBlock(root, table);
+            table.querySelector('td')?.focus();
+        }
+
+        function createEditableTable(notifyError) {
+            const columnCount = promptForTableColumnCount(notifyError);
+            if (!columnCount) return null;
+
+            const headers = Array.from({ length: columnCount }, (_, index) => `<th>列${index + 1}</th>`).join('');
+            const cells = Array.from({ length: columnCount }, () => '<td></td>').join('');
+            const table = document.createElement('table');
+            table.className = 'markdown-table editable-table';
+            table.innerHTML = `<thead><tr>${headers}</tr></thead><tbody><tr>${cells}</tr></tbody>`;
+            table.querySelectorAll('th, td').forEach(cell => {
+                makeElementEditable(cell, notifyError);
+                cell.style.backgroundColor = '#fffef2';
+            });
+            return table;
+        }
+
+        function promptForTableColumnCount(notifyError) {
+            const input = prompt('请输入新表格的列数（1-12）', '2');
+            if (input === null) return null;
+            const columnCount = Number.parseInt(input, 10);
+            if (!Number.isInteger(columnCount) || columnCount < 1 || columnCount > 12) {
+                notifyError('列数必须是 1 到 12 之间的整数');
+                return null;
+            }
+            return columnCount;
+        }
+
+        function enhanceEditableTables(root, buttonClassName, notifyError) {
+            const tables = root.querySelectorAll('.markdown-table');
+            tables.forEach(table => {
+                table.classList.add('editable-table');
+                table.querySelectorAll('th, td').forEach(cell => {
+                    makeElementEditable(cell, notifyError);
+                    cell.style.backgroundColor = '#fffef2';
+                });
+                table.addEventListener('focusin', event => rememberSelectedTableRow(table, event));
+                table.addEventListener('click', event => rememberSelectedTableRow(table, event));
+                addTableToolbar(table, buttonClassName, notifyError);
+            });
+        }
+
+        function addTableToolbar(table, buttonClassName, notifyError) {
+            if (table.__floatingTableToolbar) return;
+            const toolbar = document.createElement('div');
+            toolbar.className = 'floating-table-toolbar';
+            toolbar.addEventListener('mousedown', event => event.preventDefault());
+            toolbar.appendChild(createEditorButton('新增首行', buttonClassName, () => insertEditableRowToTable(table, 0, notifyError)));
+            toolbar.appendChild(createEditorButton('新增尾行', buttonClassName, () => insertEditableRowToTable(table, table.querySelectorAll('tbody tr').length, notifyError)));
+            toolbar.appendChild(createEditorButton('当前行上方插入', buttonClassName, () => insertNearSelectedRow(table, 'before', notifyError)));
+            toolbar.appendChild(createEditorButton('当前行下方插入', buttonClassName, () => insertNearSelectedRow(table, 'after', notifyError)));
+            toolbar.appendChild(createEditorButton('删除当前行', buttonClassName, () => deleteSelectedRow(table, notifyError)));
+            toolbar.appendChild(createEditorButton('删除整个表格', buttonClassName + ' table-delete-btn', () => {
+                if (confirm('确定要删除整个表格吗？')) {
+                    removeTableWithControls(table);
+                }
+            }));
+            document.body.appendChild(toolbar);
+            table.__floatingTableToolbar = toolbar;
+        }
+
+        function addRowToolbars(table, buttonClassName, notifyError) {
+            removeRowToolbars(table);
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            rows.forEach((row, index) => {
+                const toolbar = document.createElement('div');
+                toolbar.className = 'row-toolbar';
+                toolbar.appendChild(createEditorButton(`第 ${index + 1} 行上方插入`, buttonClassName, () => insertEditableRowToTable(table, index, notifyError)));
+                toolbar.appendChild(createEditorButton(`第 ${index + 1} 行下方插入`, buttonClassName, () => insertEditableRowToTable(table, index + 1, notifyError)));
+                toolbar.appendChild(createEditorButton(`删除第 ${index + 1} 行`, buttonClassName, () => deleteEditableRow(row, table, notifyError)));
+                row.insertAdjacentElement('afterend', toolbar);
+            });
+        }
+
+        function removeRowToolbars(table) {
+            table.querySelectorAll('.row-toolbar').forEach(toolbar => toolbar.remove());
+        }
+
+        function rememberSelectedTableRow(table, event) {
+            const row = event.target.closest('tbody tr');
+            if (!row || !table.contains(row)) return;
+            table.querySelectorAll('tbody tr').forEach(tr => tr.style.outline = '');
+            row.style.outline = '2px solid #667eea';
+            table.__selectedRow = row;
+            setSelectedEditableBlock(markdownPreview, table);
+            hideFloatingEditorToolbar(markdownPreview);
+            hideOtherFloatingTableToolbars(markdownPreview, table);
+            if (table.__floatingTableToolbar) {
+                positionFloatingToolbar(markdownPreview, table.__floatingTableToolbar, row);
+            }
+        }
+
+        function getSelectedRowIndex(table) {
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            const selectedRow = table.__selectedRow && rows.includes(table.__selectedRow) ? table.__selectedRow : rows[0];
+            return selectedRow ? rows.indexOf(selectedRow) : -1;
+        }
+
+        function insertNearSelectedRow(table, position, notifyError) {
+            const selectedIndex = getSelectedRowIndex(table);
+            if (selectedIndex < 0) {
+                notifyError('请先点击表格中的某一行');
+                return;
+            }
+            insertEditableRowToTable(table, position === 'before' ? selectedIndex : selectedIndex + 1, notifyError);
+        }
+
+        function deleteSelectedRow(table, notifyError) {
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            const selectedIndex = getSelectedRowIndex(table);
+            if (selectedIndex < 0) {
+                notifyError('请先点击表格中的某一行');
+                return;
+            }
+            deleteEditableRow(rows[selectedIndex], table, notifyError);
+        }
+
+        function insertEditableRowToTable(table, rowIndex, notifyError) {
+            const thead = table.querySelector('thead');
+            const tbody = table.querySelector('tbody') || table;
+            const columnCount = thead ? thead.querySelectorAll('th').length : (tbody.querySelector('tr') ? tbody.querySelector('tr').children.length : 0);
+            if (columnCount === 0) return;
+
+            const tr = document.createElement('tr');
+            for (let i = 0; i < columnCount; i++) {
+                const td = document.createElement('td');
+                td.innerHTML = '';
+                makeElementEditable(td, notifyError);
+                td.style.backgroundColor = '#fffef2';
+                tr.appendChild(td);
+            }
+
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => !row.classList.contains('row-toolbar'));
+            if (rowIndex >= rows.length) {
+                tbody.appendChild(tr);
+            } else {
+                tbody.insertBefore(tr, rows[rowIndex]);
+            }
+            table.__selectedRow = tr;
+            table.querySelectorAll('tbody tr').forEach(row => row.style.outline = '');
+            tr.style.outline = '2px solid #667eea';
+            tr.querySelector('td')?.focus();
+        }
+
+        function deleteEditableRow(row, table, notifyError) {
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+            if (rows.length <= 1) {
+                notifyError('表格至少保留一行数据；如需移除请使用“删除整个表格”');
+                return;
+            }
+            row.remove();
+            table.__selectedRow = Array.from(table.querySelectorAll('tbody tr'))[0] || null;
+        }
+
+        function removeTableWithControls(table) {
+            if (table.__floatingTableToolbar) {
+                table.__floatingTableToolbar.remove();
+                table.__floatingTableToolbar = null;
+            }
+            if (markdownPreview.__selectedBlock === table) {
+                markdownPreview.__selectedBlock = null;
+            }
+            table.remove();
+        }
+
+        function removeVisualEditingControls(root) {
+            root.querySelectorAll('.visual-editor-toolbar, .table-toolbar, .floating-editor-toolbar, .floating-table-toolbar').forEach(el => el.remove());
+            if (root.__floatingEditorToolbar) {
+                root.__floatingEditorToolbar.remove();
+                root.__floatingEditorToolbar = null;
+            }
+            root.querySelectorAll('.markdown-table').forEach(table => {
+                if (table.__floatingTableToolbar) {
+                    table.__floatingTableToolbar.remove();
+                    table.__floatingTableToolbar = null;
+                }
+            });
+        }
+
+        // 保存时直接把可视化编辑后的 HTML 内容转回 markdown
+        function updateMarkdownWithTables(markdown) {
+            return markdownDomToMarkdown(markdownPreview);
+        }
+
+        function inlineHtmlToMarkdown(text) {
+            if (!text) return '';
+            let result = text;
+            result = result.replace(/<br\s*\/?>/gi, '<br>');
+            result = result.replace(/<(strong|b)>(.*?)<\/(strong|b)>/gi, '**$2**');
+            result = result.replace(/<(em|i)>(.*?)<\/(em|i)>/gi, '*$2*');
+            result = result.replace(/<(?!br\s*\/?>)[^>]+>/gi, '');
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = result;
+            return textarea.value.replace(/\u00a0/g, ' ').trim();
+        }
+
+        function buildMarkdownFromHtmlTable(table) {
+            const headers = Array.from(table.querySelectorAll('thead th')).map(th => sanitizeMarkdownCell(inlineHtmlToMarkdown(th.innerHTML)));
+            const rows = Array.from(table.querySelectorAll('tbody tr')).map(tr =>
+                Array.from(tr.querySelectorAll('td')).map(td => sanitizeMarkdownCell(inlineHtmlToMarkdown(td.innerHTML)))
+            );
+
+            if (headers.length === 0) {
+                return '';
+            }
+
+            let markdown = '';
+            markdown += `| ${headers.join(' | ')} |` + '\n';
+            markdown += `| ${headers.map(() => ':--').join(' | ')} |` + '\n';
+            rows.forEach(row => {
+                while (row.length < headers.length) row.push('');
+                markdown += `| ${row.slice(0, headers.length).join(' | ')} |` + '\n';
+            });
+
+            return markdown.trimEnd();
+        }
+
+        function sanitizeMarkdownCell(text) {
+            return String(text || '').replace(/\|/g, '').replace(/\n/g, '<br>').trim();
+        }
+
+        function markdownDomToMarkdown(root) {
+            const clone = root.cloneNode(true);
+            removeVisualEditingControls(clone);
+            clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
+            clone.querySelectorAll('[style]').forEach(el => {
+                el.style.boxShadow = '';
+                el.style.outline = '';
+            });
+            const parts = [];
+            Array.from(clone.childNodes).forEach(node => {
+                const markdown = nodeToMarkdown(node);
+                if (markdown) parts.push(markdown);
+            });
+            return parts.join('\n\n').replace(/\n{3,}/g, '\n\n').trim();
+        }
+
+        function nodeToMarkdown(node) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                return node.textContent.trim();
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+            const tag = node.tagName.toLowerCase();
+            if (/^h[1-6]$/.test(tag)) {
+                return '#'.repeat(Number(tag.substring(1))) + ' ' + inlineHtmlToMarkdown(node.innerHTML);
+            }
+            if (tag === 'p' || tag === 'div') {
+                return inlineHtmlToMarkdown(node.innerHTML).replace(/<br>/g, '\n');
+            }
+            if (tag === 'br') return '';
+            if (tag === 'ul' || tag === 'ol') {
+                return Array.from(node.children).map((li, index) => {
+                    const prefix = tag === 'ol' ? `${index + 1}. ` : '- ';
+                    return prefix + inlineHtmlToMarkdown(li.innerHTML).replace(/<br>/g, '\n  ');
+                }).join('\n');
+            }
+            if (tag === 'li') {
+                return '- ' + inlineHtmlToMarkdown(node.innerHTML).replace(/<br>/g, '\n  ');
+            }
+            if (tag === 'table') {
+                return buildMarkdownFromHtmlTable(node);
+            }
+            return inlineHtmlToMarkdown(node.innerHTML).replace(/<br>/g, '\n');
+        }
+
+        // 生成PDF按钮事件
+        generatePdfBtn.addEventListener('click', async () => {
+            if (!currentReportId) {
+                showError('没有可生成PDF的报告');
+                return;
+            }
+
+            const markdownContent = markdownEditor.value;
+            if (!markdownContent.trim()) {
+                showError('请输入分析内容');
+                return;
+            }
+
+            // 先保存内容
+            const saveSuccess = await saveMarkdownContent();
+            if (!saveSuccess) {
+                return;
+            }
+
+            // 生成PDF
+            try {
+                generatePdfBtn.disabled = true;
+                generatePdfBtn.textContent = '生成中...';
+
+                const pdfResponse = await fetch(`/report/${currentReportId}/generate-pdf`, {
+                    method: 'POST'
+                });
+
+                if (pdfResponse.ok) {
+                    const blob = await pdfResponse.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `health_report_${new Date().getTime()}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+
+                    showSuccess('PDF报告生成成功！');
+                } else {
+                    const errorText = await pdfResponse.text();
+                    showError('生成PDF失败：' + errorText);
+                }
+            } catch (err) {
+                showError('网络错误：' + err.message);
+            } finally {
+                generatePdfBtn.disabled = false;
+                generatePdfBtn.textContent = '生成PDF';
+            }
+        });
+
+        // 生成DOC按钮事件
+        generateDocBtn.addEventListener('click', async () => {
+            if (!currentReportId) {
+                showError('没有可生成DOC的报告');
+                return;
+            }
+
+            const markdownContent = markdownEditor.value;
+            if (!markdownContent.trim()) {
+                showError('请输入分析内容');
+                return;
+            }
+
+            // 先保存内容
+            const saveSuccess = await saveMarkdownContent();
+            if (!saveSuccess) {
+                return;
+            }
+
+            // 生成DOC
+            try {
+                generateDocBtn.disabled = true;
+                generateDocBtn.textContent = '生成中...';
+
+                const docResponse = await fetch(`/report/${currentReportId}/generate-doc`, {
+                    method: 'POST'
+                });
+
+                if (docResponse.ok) {
+                    // 获取文件名
+                    const contentDisposition = docResponse.headers.get('Content-Disposition');
+                    let fileName = `health_report_${new Date().getTime()}.docx`;
+                    if (contentDisposition) {
+                        const fileNameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                        if (fileNameMatch && fileNameMatch[1]) {
+                            fileName = decodeURIComponent(fileNameMatch[1].replace(/['"]/g, ''));
+                        }
+                    }
+
+                    const blob = await docResponse.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+
+                    showSuccess('DOC报告生成成功！');
+                } else {
+                    const errorText = await docResponse.text();
+                    showError('生成DOC失败：' + errorText);
+                }
+            } catch (err) {
+                showError('网络错误：' + err.message);
+            } finally {
+                generateDocBtn.disabled = false;
+                generateDocBtn.textContent = '生成DOC';
+            }
+        });
+
+        function showError(message) {
+            error.textContent = message;
+            error.style.display = 'block';
+            setTimeout(() => {
+                error.style.display = 'none';
+            }, 5000);
+        }
+
+        function showSuccess(message) {
+            success.textContent = message;
+            success.style.display = 'block';
+            setTimeout(() => {
+                success.style.display = 'none';
+            }, 3000);
+        }
+
+        function hideMessages() {
+            error.style.display = 'none';
+            success.style.display = 'none';
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 体检报告智能分析系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 420px;
+            width: 100%;
+        }
+        h1 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .field { margin-bottom: 14px; }
+        label {
+            display: block;
+            font-size: 13px;
+            color: #444;
+            margin-bottom: 6px;
+        }
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus { border-color: #667eea; }
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 6px;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.25);
+        }
+        .msg {
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .msg-error { background: #fff1f1; color: #c62828; border: 1px solid #ffd6d6; }
+        .msg-ok { background: #f0fff4; color: #2e7d32; border: 1px solid #c8f5d1; }
+        .hint {
+            margin-top: 14px;
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+        }
+        .hint code { background: #f6f7fb; padding: 2px 6px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>系统登录</h1>
+    <div class="subtitle">请输入账号与密码继续使用</div>
+
+    <div class="msg msg-error" th:if="${param.error}">
+        登录失败：账号或密码不正确（或账号未设置密码）
+    </div>
+    <div class="msg msg-ok" th:if="${param.logout}">
+        已退出登录
+    </div>
+
+    <form method="post" action="/login">
+        <div class="field">
+            <label for="username">账号（用户名/邮箱/手机号）</label>
+            <input id="username" name="username" autocomplete="username" placeholder="请输入账号" required>
+        </div>
+        <div class="field">
+            <label for="password">密码</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+        </div>
+        <button class="btn" type="submit">登录</button>
+    </form>
+
+    <div class="hint">
+        默认管理员账号可在 <code>application.yml</code> 的 <code>app.security.bootstrap-admin</code> 配置
+    </div>
+</div>
+</body>
+</html>
+

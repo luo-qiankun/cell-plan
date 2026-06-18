@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史记录 - 体检报告智能分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-form {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .reports-table th,
+        .reports-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .reports-table th {
+            background: #f8f9ff;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .reports-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-right: 5px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-1px);
+        }
+
+        .action-btn.danger {
+            background: #e74c3c;
+        }
+
+        .action-btn.danger:hover {
+            background: #c0392b;
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-extra {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .pagination-extra select,
+        .pagination-extra input {
+            padding: 6px 10px;
+            border-radius: 999px;
+            border: 1px solid #e0e0e0;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .pagination-extra button {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(102, 126, 234, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .pagination-extra button:hover {
+            transform: translateY(-1px);
+        }
+
+        .pagination-button,
+        .pagination-page,
+        .pagination-ellipsis {
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid #e0e0e0;
+            background: #ffffff;
+            color: #555;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+        }
+
+        .pagination-button:hover,
+        .pagination-page:hover {
+            background: #667eea;
+            color: #ffffff;
+            border-color: #667eea;
+            transform: translateY(-1px);
+        }
+
+        .pagination-page.current {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #ffffff;
+            border-color: transparent;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            cursor: default;
+        }
+
+        .pagination-button.disabled {
+            opacity: 0.5;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .pagination-button.disabled:hover {
+            background: #ffffff;
+            color: #555;
+            border-color: #e0e0e0;
+            transform: none;
+        }
+
+        .pagination-ellipsis {
+            cursor: default;
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            background: #fdf2f2;
+            color: #e74c3c;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .search-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .reports-table {
+                font-size: 12px;
+            }
+            
+            .reports-table th,
+            .reports-table td {
+                padding: 8px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 历史记录</h1>
+            <a href="/" class="back-btn">← 返回首页</a>
+        </div>
+
+        <!-- 统计信息 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" th:text="${totalElements}">0</div>
+                <div class="stat-label">总报告数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" th:text="${reports.numberOfElements}">0</div>
+                <div class="stat-label">当前页</div>
+            </div>
+        </div>
+
+        <!-- 搜索表单 -->
+        <div class="search-form">
+            <form method="get" action="/history">
+                <input type="hidden" name="page" value="0">
+                <input type="hidden" name="size" th:value="${size}">
+                <div class="search-row">
+                    <div class="form-group">
+                        <label for="name">姓名</label>
+                        <input type="text" id="name" name="name" th:value="${name}" placeholder="输入姓名搜索">
+                    </div>
+                    <div class="form-group">
+                        <label for="startDate">开始日期</label>
+                        <input type="date" id="startDate" name="startDate" th:value="${startDate}">
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">结束日期</label>
+                        <input type="date" id="endDate" name="endDate" th:value="${endDate}">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="search-btn">🔍 搜索</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- 错误信息 -->
+        <div th:if="${error}" class="error" th:text="${error}"></div>
+
+        <!-- 报告列表 -->
+        <div th:if="${reports != null and !reports.empty}">
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>年龄</th>
+                        <th>检查日期</th>
+                        <th>原始文件名</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="report, iterStat : ${reports.content}">
+                        <td th:text="${currentPage * size + iterStat.index + 1}"></td>
+                        <td th:text="${report.name}"></td>
+                        <td th:text="${report.gender}"></td>
+                        <td th:text="${report.age}"></td>
+                        <td th:text="${report.examinationDate}"></td>
+                        <td th:text="${report.originalFilename}" style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${report.originalFilename}"></td>
+                        <td th:text="${#temporals.format(report.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                        <td>
+                            <a th:href="@{/report/{id}(id=${report.id})}" class="action-btn">查看详情</a>
+                            <a th:href="@{/download/{id}(id=${report.id})}" class="action-btn">下载PDF</a>
+                            <a th:href="@{/download-doc/{id}(id=${report.id})}" class="action-btn" style="background: #28a745;">下载DOC</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- 分页 -->
+            <div class="pagination-container" th:if="${totalPages > 1}">
+                <div class="pagination-extra">
+                    <form method="get" th:action="@{/history}">
+                        <input type="hidden" name="page" th:value="${currentPage}">
+                        <input type="hidden" name="name" th:value="${name}">
+                        <input type="hidden" name="startDate" th:value="${startDate}">
+                        <input type="hidden" name="endDate" th:value="${endDate}">
+                        <label>
+                            每页
+                            <select name="size" onchange="this.form.submit()">
+                                <option th:value="10" th:selected="${size == 10}">10</option>
+                                <option th:value="20" th:selected="${size == 20}">20</option>
+                                <option th:value="50" th:selected="${size == 50}">50</option>
+                                <option th:value="100" th:selected="${size == 100}">100</option>
+                            </select>
+                            条
+                        </label>
+                    </form>
+
+                    <form method="get" th:action="@{/history}">
+                        <input type="hidden" name="size" th:value="${size}">
+                        <input type="hidden" name="name" th:value="${name}">
+                        <input type="hidden" name="startDate" th:value="${startDate}">
+                        <input type="hidden" name="endDate" th:value="${endDate}">
+                        <span>跳转到</span>
+                        <input type="number" name="page"
+                               th:value="${currentPage + 1}"
+                               min="1"
+                               th:attr="max=${totalPages}">
+                        <span>/ <span th:text="${totalPages}">1</span> 页</span>
+                        <button type="submit" onclick="this.form.page.value=Math.min(Math.max(this.form.page.value,1),[[${totalPages}]]);this.form.page.value=this.form.page.value-1;">跳转</button>
+                    </form>
+                </div>
+
+                <div class="pagination">
+                    <!-- 首页 -->
+                    <a class="pagination-button"
+                       th:classappend="${currentPage == 0} ? ' disabled'"
+                       th:href="${currentPage > 0} ? @{/history(page=0, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       >首页</a>
+
+                    <!-- 上一页 -->
+                    <a class="pagination-button"
+                       th:classappend="${currentPage == 0} ? ' disabled'"
+                       th:href="${currentPage > 0} ? @{/history(page=${currentPage - 1}, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       >上一页</a>
+
+                    <!-- 第 1 页 -->
+                    <a class="pagination-page"
+                       th:if="${totalPages > 0}"
+                       th:classappend="${currentPage == 0} ? ' current'"
+                       th:href="${currentPage != 0} ? @{/history(page=0, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       >1</a>
+
+                    <!-- 前端省略号 -->
+                    <span class="pagination-ellipsis"
+                          th:if="${currentPage > 3}">...</span>
+
+                    <!-- 当前页附近的页码（当前页前后各两页） -->
+                    <span th:each="i : ${#numbers.sequence(currentPage - 2, currentPage + 2)}"
+                          th:if="${i > 0 and i < totalPages - 1}">
+                        <a class="pagination-page"
+                           th:if="${i != currentPage}"
+                           th:href="@{/history(page=${i}, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})}"
+                           th:text="${i + 1}">2</a>
+                        <span class="pagination-page current"
+                              th:if="${i == currentPage}"
+                              th:text="${i + 1}">3</span>
+                    </span>
+
+                    <!-- 后端省略号 -->
+                    <span class="pagination-ellipsis"
+                          th:if="${currentPage < totalPages - 4}">...</span>
+
+                    <!-- 最后一页 -->
+                    <a class="pagination-page"
+                       th:if="${totalPages > 1}"
+                       th:classappend="${currentPage == totalPages - 1} ? ' current'"
+                       th:href="${currentPage != totalPages - 1} ? @{/history(page=${totalPages - 1}, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       th:text="${totalPages}">10</a>
+
+                    <!-- 下一页 -->
+                    <a class="pagination-button"
+                       th:classappend="${currentPage == totalPages - 1} ? ' disabled'"
+                       th:href="${currentPage < totalPages - 1} ? @{/history(page=${currentPage + 1}, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       >下一页</a>
+
+                    <!-- 末页 -->
+                    <a class="pagination-button"
+                       th:classappend="${currentPage == totalPages - 1} ? ' disabled'"
+                       th:href="${currentPage < totalPages - 1} ? @{/history(page=${totalPages - 1}, size=${size}, name=${name}, startDate=${startDate}, endDate=${endDate})} : '#'"
+                       >末页</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 空状态 -->
+        <div th:if="${reports == null or reports.empty}" class="empty-state">
+            <div class="empty-state-icon">📄</div>
+            <h3>暂无历史记录</h3>
+            <p>您还没有上传过任何体检报告</p>
+            <a href="/" class="back-btn" style="margin-top: 20px;">去上传报告</a>
+        </div>
+    </div>
+
+    <script>
+        // 删除功能已移除
+    </script>
+</body>
+</html>

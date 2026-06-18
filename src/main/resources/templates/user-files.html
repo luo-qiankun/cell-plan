@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体检报告文件管理 - [[${user.crmId}]]</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Microsoft YaHei',Arial,sans-serif;
+            background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.06),transparent 35%),
+                       radial-gradient(circle at 80% 0%,rgba(255,255,255,.08),transparent 30%),
+                       linear-gradient(135deg,#5f7fff 0%,#7f5af0 50%,#8e5dff 100%);
+            min-height:100vh;
+            padding:24px;
+        }
+        .container{
+            background:#fff;
+            border-radius:22px;
+            box-shadow:0 25px 60px rgba(65,79,225,0.18);
+            padding:28px;
+            max-width:1200px;
+            margin:0 auto;
+            border:1px solid rgba(255,255,255,.35);
+        }
+        .header{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            margin-bottom:22px;
+            padding-bottom:16px;
+            border-bottom:1px solid #eef0ff;
+        }
+        .header h1{
+            font-size:22px;
+            color:#1f2a44;
+            display:flex;
+            align-items:center;
+            gap:8px;
+        }
+        .header h1::before{
+            content:"📑";
+            font-size:20px;
+        }
+        .back-btn{
+            background:linear-gradient(135deg,#6c8bff 0%,#5f7fff 50%,#7f5af0 100%);
+            color:#fff;text-decoration:none;padding:10px 18px;border-radius:18px;
+            font-weight:bold;transition:all .2s;box-shadow:0 10px 25px rgba(96,125,255,.35);
+        }
+        .back-btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(96,125,255,.45);}
+        .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px;}
+        .card{
+            background:linear-gradient(135deg,#f8f9ff 0%,#f4f5ff 100%);
+            border:1px solid #e6e9ff;
+            border-radius:14px;
+            padding:14px 16px;
+            box-shadow:0 8px 22px rgba(102,126,234,0.12);
+        }
+        .label{color:#707a95;font-size:13px;margin-bottom:6px;}
+        .value{font-weight:bold;font-size:18px;color:#1f2a44;}
+        .upload-box{
+            background:linear-gradient(135deg,#f7f8ff 0%,#f1f5ff 100%);
+            border:1px dashed #c7cffc;
+            border-radius:14px;
+            padding:16px;
+            margin-bottom:18px;
+            box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+        }
+        .upload-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+        .input{padding:10px 12px;border:1px solid #d7dcf3;border-radius:10px;min-width:240px;outline:none;transition:border-color .2s,box-shadow .2s;}
+        .input:focus{border-color:#6c8bff;box-shadow:0 0 0 3px rgba(108,139,255,.2);}
+        .btn{
+            background:linear-gradient(135deg,#6c8bff 0%,#5f7fff 50%,#7f5af0 100%);
+            color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:bold;cursor:pointer;transition:all .2s;
+            box-shadow:0 10px 25px rgba(96,125,255,.35);
+        }
+        .btn:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(96,125,255,.45);}
+        .btn.secondary{
+            background:#eef0f8;color:#4b5675;box-shadow:none;border:1px solid #d9def0;
+        }
+        .btn.secondary:hover{background:#e4e7f5;color:#3b4564;transform:none;}
+        .btn.slim{padding:6px 10px;border-radius:8px;box-shadow:none;}
+        .btn.slim.secondary{border:1px solid #d9def0;}
+        .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+        table{width:100%;border-collapse:collapse;margin-top:12px;overflow:hidden;border-radius:12px;box-shadow:0 10px 24px rgba(31,42,68,0.08);}
+        th,td{padding:12px;text-align:left;border-bottom:1px solid #eef0f5;}
+        th{background:#f7f8ff;color:#1f2a44;font-weight:bold;font-size:13px;}
+        tr:hover{background:#f5f7ff;}
+        .tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px;background:#eef0ff;color:#4b5bdc;border:1px solid #d7dcf3;}
+        .actions{display:flex;gap:8px;flex-wrap:wrap;}
+        .empty{padding:48px;text-align:center;color:#666;}
+        .error{background:#fdf2f2;color:#e74c3c;padding:12px;border-radius:10px;margin-bottom:12px;border-left:4px solid #e74c3c;}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📂 体检报告文件管理</h1>
+        <a href="/users" class="back-btn">← 返回用户列表</a>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="summary">
+        <div class="card">
+            <div class="label">CRM ID</div>
+            <div class="value" th:text="${businessId}">-</div>
+        </div>
+        <div class="card">
+            <div class="label">用户名</div>
+            <div class="value" th:text="${user.username ?: '-'}">-</div>
+        </div>
+        <div class="card">
+            <div class="label">联系方式</div>
+            <div class="value" th:text="${user.mobile ?: user.email ?: '-'}">-</div>
+        </div>
+        <div class="card">
+            <div class="label">已上传报告</div>
+            <div class="value" th:text="${fileCount}">0</div>
+        </div>
+    </div>
+
+    <div class="upload-box">
+        <div class="label">上传体检报告（支持多文件）</div>
+        <label for="fileInput" class="sr-only">选择体检报告文件</label>
+        <input id="fileInput" type="file" class="input" multiple aria-label="选择体检报告文件">
+        <div class="upload-actions">
+            <input id="description" type="text" class="input" placeholder="可选：描述/备注">
+            <button class="btn" onclick="upload()">上传</button>
+            <button class="btn secondary" onclick="refresh()">刷新列表</button>
+        </div>
+        <input type="hidden" id="businessId" th:value="${businessId}">
+    </div>
+
+    <div th:if="${files != null and !files.empty}">
+        <table>
+            <thead>
+            <tr>
+                <th>文件名</th>
+                <th>类型</th>
+                <th>大小</th>
+                <th>创建时间</th>
+                <th>处理状态</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${files}">
+                <td th:text="${f.originalFilename}"></td>
+                <td th:text="${f.contentType ?: '-'}"></td>
+                <td th:text="${#numbers.formatDecimal(f.fileSize/1024,1,1)} + ' KB'"></td>
+                <td th:text="${#temporals.format(f.createdAt, 'yyyy-MM-dd HH:mm')}"></td>
+                <td>
+                    <span class="tag" th:if="${f.processStatus == 2}" th:text="'已处理'"></span>
+                    <span class="tag" th:if="${f.processStatus == 1}" th:text="'待处理'"></span>
+                    <select th:if="${f.processStatus == 0}"
+                            class="input status-select"
+                            aria-label="文件状态"
+                            th:onchange="|updateStatus('${f.id}', '1')|">
+                        <option value="0" selected>未处理</option>
+                        <option value="1">改为待处理</option>
+                    </select>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a class="btn slim secondary"
+                           th:if="${(f.contentType != null and #strings.containsIgnoreCase(f.contentType,'pdf')) 
+                                    or (f.originalFilename != null and #strings.endsWith(#strings.toLowerCase(f.originalFilename),'.pdf'))}"
+                           th:href="@{/api/files/preview/{id}(id=${f.id})}"
+                           target="_blank">预览</a>
+                        <a class="btn slim" th:href="@{/api/files/download/{id}(id=${f.id})}">下载</a>
+                        <button class="btn secondary slim" th:onclick="|removeFile('${f.id}')|">删除</button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div th:if="${files == null or files.empty}" class="empty">
+        暂无体检报告文件，点击上方上传添加。
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const ctx = /*[[@{/}]]*/ '';
+    const apiBase = ctx.endsWith('/') ? ctx + 'api/files' : ctx + '/api/files';
+    const businessId = /*[[${businessId}]]*/ '';
+
+    function refresh(){
+        location.reload();
+    }
+
+    function upload(){
+        const files = document.getElementById('fileInput').files;
+        if(!files || files.length === 0){
+            alert('请先选择文件');
+            return;
+        }
+        const fd = new FormData();
+        for(const f of files){
+            fd.append('files', f);
+        }
+        fd.append('businessId', document.getElementById('businessId').value || businessId);
+        const desc = document.getElementById('description').value;
+        if(desc){ fd.append('description', desc); }
+
+        fetch(apiBase + '/upload/batch', {
+            method: 'POST',
+            body: fd
+        }).then(res => res.json())
+          .then(data => {
+              if(data.success){
+                  alert('上传成功，共 ' + (data.fileCount || files.length) + ' 个文件');
+                  refresh();
+              }else{
+                  alert('上传失败：' + (data.message || '未知错误'));
+              }
+          }).catch(err => alert('上传失败：' + err.message));
+    }
+
+    function removeFile(id){
+        if(!confirm('确定删除该文件吗？')){
+            return;
+        }
+        fetch(apiBase + '/' + id, {method:'DELETE'})
+            .then(res => res.ok ? res.json() : res.text().then(t=>Promise.reject(new Error(t||res.statusText))))
+            .then(data => {
+                if(data.success){
+                    alert('删除成功');
+                    refresh();
+                }else{
+                    alert('删除失败：' + (data.message || '未知错误'));
+                }
+            }).catch(err => alert('删除失败：' + err.message));
+    }
+
+    function updateStatus(id, status){
+        fetch(apiBase + '/' + id + '/status', {
+            method:'PATCH',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({status: Number(status)})
+        }).then(res => res.ok ? res.json() : res.text().then(t=>Promise.reject(new Error(t||res.statusText))))
+        .then(data => {
+            if(data.success){
+                refresh();
+            }else{
+                alert('更新失败：' + (data.message || '未知错误'));
+            }
+        }).catch(err => alert('更新失败：' + err.message));
+    }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,26 @@
+# 忽略不需要打包的文件
+target/
+output/
+uploads/
+.git/
+.gitignore
+.idea/
+.vscode/
+*.iml
+*.log
+*.md
+!README.md
+
+# 忽略测试文件
+src/test/
+
+# 忽略临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# 忽略 OS 文件
+.DS_Store
+Thumbs.db
+
